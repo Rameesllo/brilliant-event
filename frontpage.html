@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Brilliant Events - Catering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* RESET */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f4f4f9;
+      color: #222;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; }
+
+    /* NAVBAR */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+      transition: background 0.3s;
+    }
+    nav a {
+      color: #fff;
+      margin: 0 1.2rem;
+      font-weight: 600;
+      position: relative;
+      transition: 0.3s;
+    }
+    nav a:hover { color: orange; }
+    nav a::after {
+      content: "";
+      position: absolute;
+      bottom: -5px; left: 0;
+      width: 0; height: 2px;
+      background: orange;
+      transition: width 0.3s;
+    }
+    nav a:hover::after { width: 100%; }
+
+    /* HERO */
+    header {
+      height: 100vh;
+      background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+        url('https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1500&q=80') no-repeat center/cover;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    header h1 {
+      font-size: 3.8rem;
+      background: linear-gradient(270deg, orange, gold, red, orange);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 300% 300%;
+      animation: gradientMove 5s infinite linear;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+    }
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    header p {
+      font-size: 1.3rem;
+      margin-top: 1rem;
+      opacity: 0.9;
+      animation: fadeIn 2s ease-in-out;
+    }
+    header a {
+      margin-top: 2rem;
+      padding: 0.9rem 1.7rem;
+      background: orange;
+      border-radius: 40px;
+      color: #fff;
+      font-weight: bold;
+      transition: 0.3s;
+      animation: slideUp 1.5s ease;
+    }
+    header a:hover { background: #fff; color: orange; }
+
+    /* SECTIONS */
+    section {
+      max-width: 1100px;
+      margin: 5rem auto;
+      padding: 2rem;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease-out;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .heading {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .heading h2 {
+      font-size: 2.4rem;
+      background: linear-gradient(90deg, darkorange, red);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+      position: relative;
+    }
+    .heading h2::after {
+      content: "";
+      position: absolute;
+      bottom: -8px; left: 50%;
+      transform: translateX(-50%);
+      width: 60px; height: 4px;
+      background: orange;
+      border-radius: 2px;
+    }
+
+    /* CARDS */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.8rem;
+    }
+    .card {
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(12px);
+      padding: 1.8rem;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      transition: 0.4s;
+      transform: scale(0.95);
+    }
+    .card:hover {
+      transform: scale(1) translateY(-8px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    }
+    .card h3 {
+      color: darkorange;
+      margin-bottom: 1rem;
+    }
+
+    /* REVIEW */
+    .review {
+      font-style: italic;
+      background: #fff8e6;
+      padding: 1.5rem;
+      border-left: 5px solid orange;
+      border-radius: 12px;
+      animation: fadeIn 2s ease;
+    }
+
+    /* SOCIAL */
+    .social {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .social a {
+      padding: 0.7rem 1.4rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, orange, red);
+      color: white;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .social a:hover { transform: scale(1.1); background: black; }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #111;
+      color: #ccc;
+      margin-top: 3rem;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      header h1 { font-size: 2.5rem; }
+      nav { flex-wrap: wrap; }
+      nav a { margin: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#events">Events</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#workers">Workers</a>
+    <a href="#services">Services</a>
+    <a href="#social">Social</a>
+    <a href="admin.html">Boys</a> 
+  </nav>
+
+  <!-- HERO -->
+  <header id="home">
+    <h1>Brilliant Events</h1>
+    <p>Delicious food • Elegant service • Unforgettable memories</p>
+    <a href="#events">Discover More</a>
+  </header>
+
+  <!-- EVENTS -->
+  <section id="events">
+    <div class="heading"><h2>Events We Cater</h2></div>
+    <div class="cards">
+      <div class="card"><h3>✨ Weddings</h3><p>Make your big day magical with our catering & decor.</p></div>
+      <div class="card"><h3>🎂 Birthdays</h3><p>Celebrate with customized menus and fun setups.</p></div>
+      <div class="card"><h3>🏢 Corporate</h3><p>Professional catering for business events & meetings.</p></div>
+      <div class="card"><h3>👨‍👩‍👧‍👦 Family</h3><p>From reunions to small gatherings, we cover it all.</p></div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews">
+    <div class="heading"><h2>Client Reviews</h2></div>
+    <div class="review">
+      "Amazing service and delicious food! Highly recommended for any occasion." – Sarah K.
+    </div>
+  </section>
+
+  <!-- WORKERS -->
+  <section id="workers">
+    <div class="heading"><h2>Our Team</h2></div>
+    <div class="cards">
+      <div class="card"><h3>👨‍🍳 Chefs</h3><p>World-class chefs bringing flavors to life.</p></div>
+      <div class="card"><h3>🍽 Waiters</h3><p>Elegant table service with a smile.</p></div>
+      <div class="card"><h3>🎤 Managers</h3><p>Ensuring smooth and stress-free events.</p></div>
+      <div class="card"><h3>🎉 Decorators</h3><p>Beautiful setups tailored for your theme.</p></div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="heading"><h2>Our Services</h2></div>
+    <div class="cards">
+      <div class="card"><h3>🍴 Buffet Setup</h3><p>Elegant buffet arrangements with wide options.</p></div>
+      <div class="card"><h3>🔥 Live Cooking</h3><p>Interactive food stations for a fun experience.</p></div>
+      <div class="card"><h3>🍷 Table Service</h3><p>Professional staff serving at your tables.</p></div>
+      <div class="card"><h3>📋 Custom Menus</h3><p>Personalized menus curated for your event.</p></div>
+    </div>
+  </section>
+
+  <!-- SOCIAL -->
+  <section id="social">
+    <div class="heading"><h2>Follow Us</h2></div>
+    <div class="social">
+      <a href="#">Facebook</a>
+      <a href="#">Instagram</a>
+      <a href="#">Twitter</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    © 2025 Brilliant Events. All rights reserved.
+  </footer>
+
+  <!-- SCROLL ANIMATION SCRIPT -->
+  <script>
+    const sections = document.querySelectorAll("section");
+    const revealOnScroll = () => {
+      const trigger = window.innerHeight * 0.85;
+      sections.forEach(sec => {
+        const top = sec.getBoundingClientRect().top;
+        if (top < trigger) sec.classList.add("visible");
+      });
+    };
+    window.addEventListener("scroll", revealOnScroll);
+    revealOnScroll();
+  </script>
+</body>
+</html>

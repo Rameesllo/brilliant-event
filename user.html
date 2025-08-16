@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Login - Boys Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .login-container {
+      background: rgba(20, 20, 20, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      padding: 40px;
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+      border: 1px solid rgba(255, 165, 0, 0.2);
+    }
+
+    .user-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #ff8c00, #ff5e00);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 30px;
+      font-size: 40px;
+      color: white;
+      box-shadow: 0 10px 30px rgba(255, 140, 0, 0.5);
+    }
+
+    h1 {
+      color: #ff8c00;
+      margin-bottom: 10px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: #ccc;
+      margin-bottom: 40px;
+      font-size: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #ff8c00;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #333;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: #1c1c1c;
+      color: #fff;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #ff8c00;
+      background: #262626;
+      box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #ff8c00, #ff5e00);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(255, 140, 0, 0.4);
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    .switch-link {
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 1px solid #333;
+    }
+
+    .switch-link a {
+      color: #ff8c00;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .switch-link a:hover {
+      color: #ffb84d;
+    }
+
+    .error-message {
+      background: rgba(255, 60, 60, 0.1);
+      color: #ff4d4d;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border-left: 4px solid #ff4d4d;
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 30px 20px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="user-icon">👤</div>
+    <h1>User Login</h1>
+    <p class="subtitle">Welcome back! Please sign in to continue</p>
+
+    <div id="errorMessage" class="error-message"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required>
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn">Sign In</button>
+    </form>
+
+    <div class="switch-link">
+      <p>Are you an admin? <a href="#" onclick="switchToAdmin()">Admin Login</a></p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword }
+      from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBC1uv7hpvAeM7DzJIM_3WneomfSFjwLlM",
+      authDomain: "catering-event.firebaseapp.com",
+      projectId: "catering-event",
+      storageBucket: "catering-event.firebasestorage.app",
+      messagingSenderId: "456237175885",
+      appId: "1:456237175885:web:821e8da928aa749861f804",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const loginBtn = document.getElementById("loginBtn");
+      const errorMessage = document.getElementById("errorMessage");
+
+      loginBtn.textContent = "Signing in...";
+      loginBtn.disabled = true;
+      errorMessage.style.display = "none";
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        sessionStorage.setItem('userType', 'user');
+        sessionStorage.setItem('userEmail', userCredential.user.email);
+        window.location.href = "user_dash.html";
+      } catch (error) {
+        errorMessage.textContent = getErrorMessage(error.code);
+        errorMessage.style.display = "block";
+        loginBtn.textContent = "Sign In";
+        loginBtn.disabled = false;
+      }
+    });
+
+    function getErrorMessage(errorCode) {
+      switch (errorCode) {
+        case 'auth/user-not-found':
+          return 'No account found with this email address.';
+        case 'auth/wrong-password':
+          return 'Incorrect password. Please try again.';
+        case 'auth/invalid-email':
+          return 'Please enter a valid email address.';
+        case 'auth/too-many-requests':
+          return 'Too many failed login attempts. Please try again later.';
+        default:
+          return 'Login failed. Please check your credentials and try again.';
+      }
+    }
+
+    window.switchToAdmin = function() {
+      window.location.href = "admin.html";
+    }
+  </script>
+</body>
+</html>

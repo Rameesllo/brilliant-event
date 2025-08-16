@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - Boys Management</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height:100vh; padding:20px;
+    }
+    .dashboard-container { max-width:1400px; margin:0 auto; }
+    .header {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px; padding:30px; margin-bottom:30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;
+    }
+    .admin-section { display:flex; align-items:center; gap:20px; }
+    .admin-avatar {
+      width:60px; height:60px; border-radius:50%;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff;
+      box-shadow: 0 8px 20px rgba(255,107,107,0.3);
+    }
+    .admin-text h1 { color:#333; font-size:28px; margin-bottom:5px; }
+    .admin-text p { color:#666; font-size:16px; }
+    .header-actions { display:flex; gap:15px; align-items:center; }
+    .logout-btn {
+      padding:12px 24px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); color:#fff;
+      border:none; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; transition:.3s;
+    }
+    .logout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,107,107,0.3); }
+
+    .main-content { display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+    .card {
+      background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+      border-radius:20px; padding:30px; box-shadow:0 20px 40px rgba(0,0,0,0.1);
+      border:1px solid rgba(255,255,255,0.2);
+    }
+    .card h2 { color:#333; margin-bottom:25px; font-size:24px; display:flex; align-items:center; gap:15px; }
+    .card-icon {
+      width:50px; height:50px; border-radius:12px;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      display:flex; align-items:center; justify-content:center; color:#fff; font-size:24px;
+    }
+
+    .add-boy-form { display:flex; flex-direction:column; gap:20px; }
+    .form-group { display:flex; flex-direction:column; gap:8px; }
+    label { color:#555; font-weight:600; font-size:14px; }
+    input {
+      padding:15px; border:2px solid #e1e8ed; border-radius:12px; font-size:16px; transition:.3s; background:#f8f9fa;
+    }
+    input:focus { outline:none; border-color:#ff6b6b; background:#fff; box-shadow:0 0 0 3px rgba(255,107,107,0.1); }
+    .add-btn {
+      padding:16px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); color:#fff;
+      border:none; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer; transition:.3s;
+    }
+    .add-btn:hover { transform: translateY(-2px); box-shadow:0 8px 20px rgba(255,107,107,0.3); }
+
+    .boys-list { max-height:500px; overflow-y:auto; }
+    .boy-item {
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+      padding:20px; background:#f8f9fa; border-radius:12px; border:2px solid #e1e8ed; margin-bottom:15px; transition:.3s;
+    }
+    .boy-item:hover { transform: translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.1); }
+    .boy-info { flex:1; min-width:0; }
+    .boy-name { font-weight:700; color:#333; font-size:18px; margin-bottom:5px; }
+    .boy-email { color:#666; font-size:14px; word-break:break-all; }
+    .boy-date { color:#888; font-size:12px; margin-top:3px; }
+
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .delete-btn, .edit-btn {
+      padding:8px 16px; color:#fff; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; transition:.3s;
+    }
+    .delete-btn { background: linear-gradient(135deg, #dc3545, #c82333); }
+    .delete-btn:hover { transform: translateY(-1px); box-shadow:0 4px 12px rgba(220,53,69,0.3); }
+    .edit-btn { background: linear-gradient(135deg, #007bff, #0056b3); }
+    .edit-btn:hover { transform: translateY(-1px); box-shadow:0 4px 12px rgba(0,123,255,0.3); }
+
+    .stats-row {
+      grid-column:1 / -1; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+      border-radius:20px; padding:30px; box-shadow:0 20px 40px rgba(0,0,0,0.1);
+      border:1px solid rgba(255,255,255,0.2); margin-bottom:30px;
+    }
+    .stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:20px; }
+    .stat-item { text-align:center; padding:25px; background:#f8f9fa; border-radius:15px; border:2px solid #e1e8ed; }
+    .stat-number { font-size:36px; font-weight:700; color:#ff6b6b; margin-bottom:8px; }
+    .stat-label { color:#666; font-size:16px; font-weight:600; }
+
+    .empty-state { text-align:center; padding:40px; color:#666; }
+    .empty-icon { font-size:48px; margin-bottom:15px; opacity:.5; }
+
+    .success-message, .error-message {
+      padding:15px; border-radius:8px; margin-bottom:20px; font-weight:600; display:none;
+    }
+    .success-message { background:#d4edda; color:#155724; border-left:4px solid #28a745; }
+    .error-message { background:#f8d7da; color:#721c24; border-left:4px solid #dc3545; }
+
+    /* Modal */
+    .modal { display:none; position:fixed; z-index:1000; inset:0; background:rgba(0,0,0,0.4); backdrop-filter: blur(3px); }
+    .modal-content {
+      background:#fff; margin:8% auto; padding:25px; border-radius:12px; width:90%; max-width:520px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.2);
+    }
+    .close-btn { float:right; font-size:20px; font-weight:bold; cursor:pointer; color:#555; }
+    .close-btn:hover { color:#ff3b3b; }
+
+    @media (max-width:992px){ .main-content { grid-template-columns:1fr; } }
+    @media (max-width:768px){
+      .header { flex-direction:column; text-align:center; }
+      .admin-section { flex-direction:column; text-align:center; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width:480px){
+      .stats-grid { grid-template-columns:1fr; }
+      .boy-item { flex-direction:column; align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <div class="header">
+      <div class="admin-section">
+        <div class="admin-avatar">👑</div>
+        <div class="admin-text">
+          <h1>Admin Dashboard</h1>
+          <p id="adminEmail">Loading...</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <h2 style="margin-bottom:25px; display:flex; align-items:center; gap:15px;">
+        <div class="card-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">📊</div>
+        Dashboard Statistics
+      </h2>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number" id="totalBoys">0</div>
+          <div class="stat-label">Total Boys</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="todayAdded">0</div>
+          <div class="stat-label">Added Today</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="thisWeekAdded">0</div>
+          <div class="stat-label">Added This Week</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">1</div>
+          <div class="stat-label">Active Admin</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <!-- Add Form -->
+      <div class="card">
+        <h2><div class="card-icon">➕</div>Add New Boy</h2>
+        <div id="successMessage" class="success-message"></div>
+        <div id="errorMessage" class="error-message"></div>
+
+        <form id="addBoyForm" class="add-boy-form">
+          <div class="form-group">
+            <label for="boyName">Full Name</label>
+            <input type="text" id="boyName" placeholder="Enter boy's full name" required />
+          </div>
+          <div class="form-group">
+            <label for="boyEmail">Email Address</label>
+            <input type="email" id="boyEmail" placeholder="Enter email address" required />
+          </div>
+          <div class="form-group">
+            <label for="boypoint">Points</label>
+            <input type="point" id="boypoint" placeholder="enter boy's point" required />
+          </div>
+          <div class="form-group">
+            <label for="boyPassword">Password</label>
+            <input type="password" id="boyPassword" placeholder="Create password (min 6 chars)" required />
+          </div>
+          <button type="submit" class="add-btn" id="addBtn">Add Boy</button>
+        </form>
+      </div>
+
+      <!-- List -->
+      <div class="card">
+        <h2><div class="card-icon">👥</div>Boys List</h2>
+        <div class="boys-list" id="boysList">
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <p>No boys added yet. Add the first boy using the form.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update Modal -->
+  <div id="updateModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="closeUpdateModal">&times;</span>
+      <h2>Update Boy</h2>
+
+      <div id="updateSuccessMessage" class="success-message"></div>
+      <div id="updateErrorMessage" class="error-message"></div>
+
+      <form id="updateBoyForm">
+        <input type="hidden" id="updateBoyId" />
+        <div class="form-group">
+          <label for="updateBoyName">Full Name</label>
+          <input type="text" id="updateBoyName" required />
+        </div>
+        <div class="form-group">
+          <label for="updateBoyEmail">Email Address </label>
+          <input type="email" id="updateBoyEmail" disabled />
+        </div>
+         <div class="form-group">
+          <label for="updateBoyPoint">Point </label>
+          <input type="point" id="updateBoyPoint" required />
+        </div><br>
+        <button type="submit" id="updateFormBtn" class="add-btn">Update Boy</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    // Firebase SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, updateDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+
+    // ---- Firebase Config (use your own values) ----
+    const firebaseConfig = {
+      apiKey: "AIzaSyBC1uv7hpvAeM7DzJIM_3WneomfSFjwLlM",
+      authDomain: "catering-event.firebaseapp.com",
+      projectId: "catering-event",
+      storageBucket: "catering-event.firebasestorage.app",
+      messagingSenderId: "456237175885",
+      appId: "1:456237175885:web:821e8da928aa749861f804",
+    };
+
+    // ---- Initialize Main App (for admin session) ----
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ---- Secondary App for creating new users (doesn't replace admin session) ----
+    const secondaryApp = initializeApp(firebaseConfig, "Secondary");
+    const secondaryAuth = getAuth(secondaryApp);
+
+    // State
+    let boysData = [];
+
+    // UI Helpers
+    const $ = (id) => document.getElementById(id);
+    const show = (el) => el && (el.style.display = "block");
+    const hide = (el) => el && (el.style.display = "none");
+    const setText = (id, text) => ($(id).textContent = text);
+
+    function showSuccess(msg, scope = "main") {
+      const el = scope === "update" ? $("updateSuccessMessage") : $("successMessage");
+      el.textContent = msg; show(el);
+    }
+    function showError(msg, scope = "main") {
+      const el = scope === "update" ? $("updateErrorMessage") : $("errorMessage");
+      el.textContent = msg; show(el);
+    }
+    function clearMessages() {
+      ["successMessage","errorMessage","updateSuccessMessage","updateErrorMessage"].forEach(id => hide($(id)));
+    }
+
+    // Auth gate
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setText("adminEmail", user.email || "Admin");
+        loadBoys();
+      } else {
+        // redirect if not logged in
+        window.location.href = "admin-login.html";
+      }
+    });
+
+    // Add Boy
+    $("addBoyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMessages();
+
+      const name = $("boyName").value.trim();
+      const email = $("boyEmail").value.trim();
+      const password = $("boyPassword").value;
+        const point = $("boypoint").value.trim();
+
+      if (!name) return showError("Name is required.");
+      if (!email) return showError("Email is required.");
+      if (password.length < 6) return showError("Password must be at least 6 characters.");
+        if (!point) return showError("Point is required.");
+
+      const addBtn = $("addBtn");
+      addBtn.disabled = true; addBtn.textContent = "Adding...";
+
+      try {
+        // Create user with secondary auth so admin session stays intact
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+
+        // Store in Firestore
+        await addDoc(collection(db, "boys"), {
+          uid: cred.user.uid,
+          name,
+          email,
+          point,
+          createdAt: serverTimestamp()
+        });
+
+        // Sign out secondary auth (cleanup)
+        await signOut(secondaryAuth);
+
+        $("addBoyForm").reset();
+        showSuccess(`${name} has been successfully added!`);
+        await loadBoys();
+      } catch (error) {
+        showError(mapAuthError(error));
+      } finally {
+        addBtn.disabled = false; addBtn.textContent = "Add Boy";
+      }
+    });
+
+    // Load Boys
+    async function loadBoys() {
+      try {
+        const qRef = query(collection(db, "boys"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(qRef);
+        boysData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderBoys();
+        updateStats();
+      } catch (e) {
+        showError("Failed to load list. Check Firestore rules and internet.");
+      }
+    }
+
+    // Render Boys
+    function renderBoys() {
+      const container = $("boysList");
+      container.innerHTML = "";
+      if (!boysData.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <p>No boys added yet. Add the first boy using the form.</p>
+          </div>`;
+        return;
+      }
+
+      boysData.forEach(boy => {
+        const item = document.createElement("div");
+        item.className = "boy-item";
+
+        const info = document.createElement("div");
+        info.className = "boy-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "boy-name";
+        nameEl.textContent = boy.name || "(no name)";
+
+        const emailEl = document.createElement("div");
+        emailEl.className = "boy-email";
+        emailEl.textContent = boy.email || "";
+          const pointEl = document.createElement("div");
+        pointEl.className = "boy-point";
+        pointEl.textContent = `point: ${boy.point}` || "";
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "boy-date";
+        let dateStr = "Added just now";
+        if (boy.createdAt && typeof boy.createdAt.toDate === "function") {
+          const dt = boy.createdAt.toDate();
+          dateStr = `Added on ${dt.toLocaleDateString()} at ${dt.toLocaleTimeString()}`;
+        }
+        dateEl.textContent = dateStr;
+
+        info.appendChild(nameEl);
+        info.appendChild(emailEl);
+        info.appendChild(pointEl);
+        info.appendChild(dateEl);
+
+        const btns = document.createElement("div");
+        btns.className = "btn-row";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "edit-btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => openUpdateModal(boy));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => deleteBoy(boy));
+
+        btns.appendChild(editBtn);
+        btns.appendChild(delBtn);
+
+        item.appendChild(info);
+        item.appendChild(btns);
+        container.appendChild(item);
+      });
+    }
+
+    // Delete Boy (Firestore doc only)
+    async function deleteBoy(boy) {
+      if (!confirm(`Delete ${boy.name || "this record"}? This cannot be undone.`)) return;
+      try {
+        await deleteDoc(doc(db, "boys", boy.id));
+        showSuccess(`${boy.name || "Record"} deleted successfully.`);
+        await loadBoys();
+      } catch (e) {
+        showError("Error deleting. Please try again.");
+      }
+    }
+
+    // Update Boy (Firestore only)
+    function openUpdateModal(boy) {
+      clearMessages();
+      $("updateBoyId").value = boy.id;
+      $("updateBoyName").value = boy.name || "";
+      $("updateBoyEmail").value = boy.email || "";
+        $("updateBoyPoint").value=boy.point || "";
+      
+    
+      $("updateModal").style.display = "block";
+    }
+    function closeUpdateModal() { $("updateModal").style.display = "none"; }
+    $("closeUpdateModal").addEventListener("click", closeUpdateModal);
+    window.addEventListener("click", (e) => {
+      if (e.target === $("updateModal")) closeUpdateModal();
+    });
+
+    $("updateBoyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMessages();
+
+      const id = $("updateBoyId").value;
+      const newName = $("updateBoyName").value.trim();
+      const newEmail = $("updateBoyEmail").value.trim();
+        const newPoint = $("updateBoyPoint").value.trim();
+      
+
+      if (!newName) return showError("Name is required.", "update");
+      if (!newEmail) return showError("Email is required.", "update");
+        if (!newPoint) return showError("Point is required.", "update");
+      
+
+      const btn = $("updateFormBtn");
+      btn.disabled = true; btn.textContent = "Updating...";
+
+      try {
+        await updateDoc(doc(db, "boys", id), {
+          name: newName,
+        //   email: newEmail
+            point: newPoint,
+
+            
+         
+          updatedAt: serverTimestamp()
+        });
+        showSuccess(`${newName} has been updated successfully!`, "update");
+        await loadBoys();
+        setTimeout(closeUpdateModal, 800);
+      } catch (e) {
+        console.error(e);
+        showError("Error updating boy. Please try again.", "update");
+      } finally {
+        btn.disabled = false; btn.textContent = "Update Boy";
+      }
+    });
+
+    // Stats
+    function updateStats() {
+      const total = boysData.length;
+      setText("totalBoys", total);
+
+      const today = new Date(); today.setHours(0,0,0,0);
+      const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
+
+      let todayAdded = 0, thisWeekAdded = 0;
+      for (const b of boysData) {
+        if (!b.createdAt || typeof b.createdAt.toDate !== "function") continue;
+        const d = b.createdAt.toDate();
+        const d0 = new Date(d); d0.setHours(0,0,0,0);
+        if (d0.getTime() === today.getTime()) todayAdded++;
+        if (d >= weekAgo) thisWeekAdded++;
+      }
+      setText("todayAdded", todayAdded);
+      setText("thisWeekAdded", thisWeekAdded);
+    }
+
+    // Logout
+    $("logoutBtn").addEventListener("click", async () => {
+      if (!confirm("Are you sure you want to logout?")) return;
+      try {
+        await signOut(auth);
+        sessionStorage.clear();
+        window.location.href = "admin-login.html";
+      } catch (e) {
+        alert("Error logging out. Please try again.");
+      }
+    });
+
+    // Error map
+    function mapAuthError(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/email-already-in-use": return "This email is already registered. Use a different email.";
+        case "auth/invalid-email": return "Please enter a valid email address.";
+        case "auth/weak-password": return "Password should be at least 6 characters long.";
+        case "auth/network-request-failed": return "Network error. Check your connection.";
+        default: return "Error adding boy. Please try again.";
+      }
+    }
+
+    // Optional gate if you rely on session flag
+    const userType = sessionStorage.getItem("userType");
+    if (userType && userType !== "admin") {
+      window.location.href = "admin-login.html";
+    }
+  </script>
+</body>
+</html>
